@@ -1,6 +1,8 @@
 """领域服务注册表：通用资源路由按模块 key 分派到独立业务服务。"""
 from __future__ import annotations
 
+from typing import Any
+
 from app.services.base import BaseModuleService
 from app.services.zone import ZoneService
 from app.services.reserve import ReserveService
@@ -49,3 +51,24 @@ SERVICES: dict[str, BaseModuleService] = {
 
 def service_for(module: str) -> BaseModuleService | None:
     return SERVICES.get(module)
+
+
+def run_action(
+    module: str,
+    entry_id: int,
+    action: str,
+    *,
+    token: str | None = None,
+    receipt: str | None = None,
+    actor: str | None = None,
+) -> tuple[dict[str, Any] | None, str]:
+    """Dispatch an action, forwarding verification context where supported."""
+
+    service = service_for(module)
+    if service is None:
+        return None, f"未知业务模块：{module}"
+    if module == "dispatch":
+        return service.run_action(
+            entry_id, action, token=token, receipt=receipt, actor=actor
+        )
+    return service.run_action(entry_id, action)

@@ -29,3 +29,6 @@ class EntryPayload(BaseModel):
 class ActionPayload(BaseModel):
     action: str
     remark: str | None = None
+    token: str | None = None
+    receipt: str | None = None
+    actor: str | None = None
